@@ -1,0 +1,20 @@
+android/src/main/java/io/capawesome/capacitorjs/plugins/datetimepicker/DatetimePicker.java
+  h_2231ff2aa93473 114,171,231,233-235,261,264,270,300-301,306,309,331-332,335-336,339-340
+android/src/main/java/io/capawesome/capacitorjs/plugins/datetimepicker/DatetimePickerHelper.java
+  h_2231ff2aa93473 8,14-15,19-20,24-36
+android/src/main/java/io/capawesome/capacitorjs/plugins/datetimepicker/DatetimePickerPlugin.java
+  h_2231ff2aa93473 68,71,75,79,83
+android/src/test/java/io/capawesome/capacitorjs/plugins/datetimepicker/DatetimePickerHelperTest.java
+  h_2231ff2aa93473 1-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fbb0553a35f0467e774ecb7146560a4480aa4af6",
+  "prompts": {},
+  "humans": {
+    "h_2231ff2aa93473": {
+      "author": "Mirko <mirko.menegazzo@gmail.com>"
+    }
+  }
+}
