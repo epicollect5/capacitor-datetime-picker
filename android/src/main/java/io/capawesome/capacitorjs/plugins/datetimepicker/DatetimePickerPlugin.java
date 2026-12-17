@@ -65,25 +65,22 @@ public class DatetimePickerPlugin extends Plugin {
             if (androidTimePickerModeText != null) {
                 androidTimePickerMode = DatetimePickerHelper.convertStringToTimePickerMode(androidTimePickerModeText);
             }
-            Locale locale = null;
-            if (localeString != null) {
-                locale = DatetimePickerHelper.convertStringToLocale(localeString);
-            }
+            Locale locale = localeString != null ? DatetimePickerHelper.convertStringToLocale(localeString) : null;
             Date date = new Date();
             if (value != null) {
-                date = DatetimePickerHelper.convertStringToDate(format, value);
+                date = DatetimePickerHelper.convertStringToDate(format, value, locale);
             }
             Date minDate = null;
             if (min != null) {
-                minDate = DatetimePickerHelper.convertStringToDate(format, min);
+                minDate = DatetimePickerHelper.convertStringToDate(format, min, locale);
             }
             Date maxDate = null;
             if (max != null) {
-                maxDate = DatetimePickerHelper.convertStringToDate(format, max);
+                maxDate = DatetimePickerHelper.convertStringToDate(format, max, locale);
             }
             PresentResultCallback resultCallback = new PresentResultCallback();
             resultCallback.setSuccessListener(selectedDate -> {
-                String dateAsString = DatetimePickerHelper.convertDateToString(format, selectedDate);
+                String dateAsString = DatetimePickerHelper.convertDateToString(format, selectedDate, locale);
                 JSObject result = new JSObject();
                 result.put("value", dateAsString);
                 call.resolve(result);

@@ -111,7 +111,7 @@ public class DatetimePicker {
             this.updateLocaleConfiguration(locale);
         }
 
-        Calendar calendar = this.createCalendarFromDate(date);
+        Calendar calendar = this.createCalendarFromDate(date, locale);
 
         final DatePickerDialog dialog = new DatePickerDialog(
             plugin.getContext(),
@@ -168,7 +168,7 @@ public class DatetimePicker {
             this.updateLocaleConfiguration(locale);
         }
 
-        Calendar calendar = this.createCalendarFromDate(date);
+        Calendar calendar = this.createCalendarFromDate(date, locale);
         boolean is24HourView = DateFormat.is24HourFormat(plugin.getContext());
         if (locale != null) {
             is24HourView = DatetimePickerHelper.is24HourLocale(locale);
@@ -227,12 +227,12 @@ public class DatetimePicker {
             this.updateLocaleConfiguration(locale);
         }
 
-        Calendar selected = this.createCalendarFromDate(date);
         Locale effectiveLocale = locale != null ? locale : Locale.getDefault();
+        Calendar selected = this.createCalendarFromDate(date, effectiveLocale);
 
-        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
-        int rawMinYear = minDate != null ? getYearFromDate(minDate) : currentYear - 100;
-        int rawMaxYear = maxDate != null ? getYearFromDate(maxDate) : currentYear + 100;
+        int currentYear = Calendar.getInstance(effectiveLocale).get(Calendar.YEAR);
+        int rawMinYear = minDate != null ? getYearFromDate(minDate, effectiveLocale) : currentYear - 100;
+        int rawMaxYear = maxDate != null ? getYearFromDate(maxDate, effectiveLocale) : currentYear + 100;
         final int minYear = rawMinYear > rawMaxYear ? rawMaxYear : rawMinYear;
         final int maxYear = rawMaxYear;
 
@@ -258,16 +258,16 @@ public class DatetimePicker {
         yearPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
         monthPicker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
 
-        applyMonthRange(monthPicker, displayedMonths, initialYear, minYear, maxYear, minDate, maxDate, initialMonth);
+        applyMonthRange(monthPicker, displayedMonths, initialYear, minYear, maxYear, minDate, maxDate, initialMonth, effectiveLocale);
 
         yearPicker.setOnValueChangedListener((picker, oldVal, newVal) ->
-            applyMonthRange(monthPicker, displayedMonths, newVal, minYear, maxYear, minDate, maxDate, monthPicker.getValue())
+            applyMonthRange(monthPicker, displayedMonths, newVal, minYear, maxYear, minDate, maxDate, monthPicker.getValue(), effectiveLocale)
         );
 
         final AlertDialog dialog = new AlertDialog.Builder(themedContext)
             .setView(dialogView)
             .setPositiveButton(doneButtonText, (DialogInterface d, int which) -> {
-                Calendar result = Calendar.getInstance();
+                Calendar result = Calendar.getInstance(effectiveLocale);
                 result.set(yearPicker.getValue(), monthPicker.getValue(), 1, 0, 0, 0);
                 result.set(Calendar.MILLISECOND, 0);
                 resultCallback.success(result.getTime());
@@ -297,15 +297,16 @@ public class DatetimePicker {
         int maxYear,
         @Nullable Date minDate,
         @Nullable Date maxDate,
-        int currentMonth
+        int currentMonth,
+        Locale locale
     ) {
         int minMonth = 0;
         int maxMonth = 11;
         if (minDate != null && year == minYear) {
-            minMonth = getMonthFromDate(minDate);
+            minMonth = getMonthFromDate(minDate, locale);
         }
         if (maxDate != null && year == maxYear) {
-            maxMonth = getMonthFromDate(maxDate);
+            maxMonth = getMonthFromDate(maxDate, locale);
         }
         if (minMonth > maxMonth) {
             minMonth = maxMonth;
@@ -327,22 +328,16 @@ public class DatetimePicker {
         return Math.max(min, Math.min(max, value));
     }
 
-    private int getYearFromDate(@NonNull Date date) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(date);
-        return calendar.get(Calendar.YEAR);
+    private int getYearFromDate(@NonNull Date date, Locale locale) {
+        return this.createCalendarFromDate(date, locale).get(Calendar.YEAR);
     }
 
-    private int getMonthFromDate(@NonNull Date date) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(date);
-        return calendar.get(Calendar.MONTH);
+    private int getMonthFromDate(@NonNull Date date, Locale locale) {
+        return this.createCalendarFromDate(date, locale).get(Calendar.MONTH);
     }
 
-    private Calendar createCalendarFromDate(Date date) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(date);
-        return calendar;
+    private Calendar createCalendarFromDate(Date date, @Nullable Locale locale) {
+        return DatetimePickerHelper.convertDateToCalendar(date, locale);
     }
 
     private int getTheme(
